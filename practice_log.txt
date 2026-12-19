@@ -9,3 +9,8 @@ ning | Restaurant | Hello, i am fine!
 ning | Restaurant | I am fine.
 ning | Restaurant | 
 ning | Restaurant | 
+ning | Hotel | yes, i have
+ning | Hotel | check in 
+ning | Hotel | my name is ning
+ning | Hotel | why do you want see my passport, i just want live in hotel
+ning | Hotel | quti

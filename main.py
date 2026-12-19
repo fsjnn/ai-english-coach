@@ -1,4 +1,13 @@
-# AI 英语陪练 App —— 骨架版 6：简单纠错
+# AI 英语陪练 App —— V1 真 AI 版
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()  # 从 .env 读钥匙
+client = OpenAI(
+    api_key=os.getenv("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
+)
 
 scenes = {
     "1": {"name": "Hotel", "opening": "Welcome! Do you have a reservation?"},
@@ -7,30 +16,19 @@ scenes = {
 }
 
 
-def coach_reply(text):
-    t = text.lower()
-    if "hello" in t or "hi" in t:
-        return "Hello! How are you today?"
-    if "how are you" in t:
-        return "I am fine, thank you. And you?"
-    if "thank" in t:
-        return "You are welcome!"
-    if "my name is" in t or "reservation" in t:
-        return "Thank you. One moment, please."
-    return "Good try! Tell me more."
+def coach_reply(scene_name, history):
+    # 给 AI 的角色设定：英语教练，纠错+接话，回复简短
+    messages = [
+        {"role": "system", "content": f"You are a friendly English coach in a {scene_name} scene. Reply in simple English, correct the user's mistakes briefly in Chinese, then continue the conversation with one question. Keep it short."},
+    ]
+    for sentence in history:
+        messages.append({"role": "user", "content": sentence})
 
-
-def check_sentence(text):
-    # 返回纠错提示列表，没问题就返回空列表
-    tips = []
-    s = text.strip()
-    if " i " in f" {s} " or s.startswith("i "):
-        tips.append("Tip: 'I' should be capital.")
-    if s and not s[0].isupper():
-        tips.append("Tip: Start with a capital letter.")
-    if s and s[-1] not in ".!?":
-        tips.append("Tip: End with . or ? or !")
-    return tips
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages,
+    )
+    return response.choices[0].message.content
 
 
 def save_history(name, scene_name, history):
@@ -60,6 +58,4 @@ while True:
         break
 
     history.append(user_text)
-    print("Coach: " + coach_reply(user_text))
-    for tip in check_sentence(user_text):
-        print("  " + tip)
+    print("Coach: " + coach_reply(scene["name"], history))
