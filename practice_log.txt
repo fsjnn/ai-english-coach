@@ -33,3 +33,5 @@ test02 | Restaurant | wechat is ok?
 test02 | Restaurant | can i pay by wechat?
 test02 | Restaurant | thanks
 test02 | Restaurant | ok
+test03 | Hotel | yes, i have a order
+test03 | Hotel | i have an order
