@@ -11,7 +11,6 @@ load_dotenv()
 api_key = os.getenv("DEEPSEEK_API_KEY") or st.secrets.get("DEEPSEEK_API_KEY")
 client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
 
-# 密码门：本地读 .env，云端读 Secrets
 app_password = os.getenv("APP_PASSWORD") or st.secrets.get("APP_PASSWORD")
 
 if "unlocked" not in st.session_state:
@@ -26,7 +25,19 @@ if not st.session_state.unlocked:
             st.rerun()
         else:
             st.error("密码不对")
-    st.stop()  # 没解锁，后面的代码不执行
+    st.stop()
+
+SCENES = {
+    "Hotel": "Welcome! Do you have a reservation?",
+    "Airport": "May I see your passport, please?",
+    "Restaurant": "Good evening! What would you like to order?",
+    "Shopping": "Hi! Are you looking for anything special today?",
+    "Taxi": "Hello! Where would you like to go?",
+    "Daily Chat": "Hi! How was your day?",
+    "Asking Directions": "Hi! You look a little lost. Can I help you?",
+    "Subway & Bus": "Hello! Which station are you going to?",
+    "Making Friends": "Hi! I'm Alex. What's your name?",
+}
 
 
 async def make_voice(text):
@@ -43,7 +54,7 @@ def speak(text):
 def new_game(scene_name, level):
     st.session_state.messages = [
         {"role": "system", "content": f"You are a friendly English coach in a {scene_name} scene. The student's level is {level}. Reply in simple English, correct mistakes briefly in Chinese, then ask one question. Keep it short."},
-        {"role": "assistant", "content": "Hello! Let's practice. How can I help you today?"},
+        {"role": "assistant", "content": SCENES[scene_name]},
     ]
     st.session_state.scene = scene_name
 
@@ -51,7 +62,7 @@ def new_game(scene_name, level):
 st.title("AI English Coach")
 
 with st.sidebar:
-    scene_name = st.selectbox("Choose a scene", ["Hotel", "Airport", "Restaurant"])
+    scene_name = st.selectbox("Choose a scene", list(SCENES.keys()))
     level = st.selectbox("Level", ["beginner", "intermediate", "advanced"])
     if st.button("New practice"):
         new_game(scene_name, level)
