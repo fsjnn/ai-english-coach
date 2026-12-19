@@ -1,18 +1,23 @@
-# AI 英语陪练 App —— 骨架版
-# 功能：打招呼 -> 你说一句，它回一句 -> 输入 quit 退出
+# AI 英语陪练 App —— 骨架版 2：记住名字和对话
 
-print("Hello! I am your English coach.")
+# 问名字，存进变量 name
+name = input("What's your name? ")
+
+# f-string：把 name 拼进招呼语
+print(f"Hello, {name}! I am your English coach.")
 print("Type an English sentence, or type 'quit' to exit.")
 
-# while True 表示一直循环，直到里面喊停
+# history 是个空列表，用来存你说过的每句话
+history = []
+
 while True:
-    # input() 等你打字，按回车后把你打的内容存进 user_text
-    user_text = input("You: ")
+    user_text = input(f"{name}: ")
 
-    # if 判断：如果你打的是 quit，就告别并退出循环
     if user_text == "quit":
-        print("Coach: Goodbye! See you next time.")
-        break  # break 跳出 while 循环，程序结束
+        # len() 数一数你一共练了几句
+        print(f"Coach: Goodbye, {name}! You practiced {len(history)} sentences today.")
+        break
 
-    # 其他情况：把你说的话原样回给你（以后这里换成 AI 回复）
+    # 把这句话放进筐子
+    history.append(user_text)
     print("Coach: You said: " + user_text)
