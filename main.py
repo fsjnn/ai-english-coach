@@ -1,6 +1,5 @@
-# AI 英语陪练 App —— 骨架版 4：选场景
+# AI 英语陪练 App —— 骨架版 5：保存练习记录
 
-# dict：键是编号，值是场景信息
 scenes = {
     "1": {"name": "Hotel", "opening": "Welcome! Do you have a reservation?"},
     "2": {"name": "Airport", "opening": "May I see your passport, please?"},
@@ -21,12 +20,18 @@ def coach_reply(text):
     return "Good try! Tell me more."
 
 
+def save_history(name, scene_name, history):
+    # "a" 表示追加写入，旧记录不会被覆盖
+    with open("practice_log.txt", "a", encoding="utf-8") as f:
+        for sentence in history:
+            f.write(f"{name} | {scene_name} | {sentence}\n")
+
+
 name = input("What's your name? ")
 print(f"Hello, {name}! Choose a scene:")
 print("1. Hotel  2. Airport  3. Restaurant")
 
 choice = input("Your choice (1/2/3): ")
-# 按编号查场景，查不到就默认酒店
 scene = scenes.get(choice, scenes["1"])
 
 print(f"--- Scene: {scene['name']} ---")
@@ -38,7 +43,8 @@ while True:
     user_text = input(f"{name}: ")
 
     if user_text == "quit":
-        print(f"Coach: Goodbye, {name}! Scene: {scene['name']}, sentences: {len(history)}")
+        save_history(name, scene["name"], history)
+        print(f"Coach: Goodbye, {name}! Saved {len(history)} sentences to practice_log.txt")
         break
 
     history.append(user_text)
