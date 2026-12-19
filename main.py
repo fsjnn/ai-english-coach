@@ -1,9 +1,9 @@
-# AI 英语陪练 App —— V1 真 AI 版
+# AI 英语陪练 App —— V2 上下文记忆版
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()  # 从 .env 读钥匙
+load_dotenv()
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url="https://api.deepseek.com",
@@ -14,21 +14,6 @@ scenes = {
     "2": {"name": "Airport", "opening": "May I see your passport, please?"},
     "3": {"name": "Restaurant", "opening": "Good evening! What would you like to order?"},
 }
-
-
-def coach_reply(scene_name, history):
-    # 给 AI 的角色设定：英语教练，纠错+接话，回复简短
-    messages = [
-        {"role": "system", "content": f"You are a friendly English coach in a {scene_name} scene. Reply in simple English, correct the user's mistakes briefly in Chinese, then continue the conversation with one question. Keep it short."},
-    ]
-    for sentence in history:
-        messages.append({"role": "user", "content": sentence})
-
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=messages,
-    )
-    return response.choices[0].message.content
 
 
 def save_history(name, scene_name, history):
@@ -47,6 +32,11 @@ scene = scenes.get(choice, scenes["1"])
 print(f"--- Scene: {scene['name']} ---")
 print("Coach: " + scene["opening"])
 
+# messages 存完整对话：system 定角色，assistant 是教练，user 是你
+messages = [
+    {"role": "system", "content": f"You are a friendly English coach in a {scene['name']} scene. Reply in simple English, correct the user's mistakes briefly in Chinese, then continue the conversation with one question. Keep it short."},
+    {"role": "assistant", "content": scene["opening"]},
+]
 history = []
 
 while True:
@@ -58,4 +48,14 @@ while True:
         break
 
     history.append(user_text)
-    print("Coach: " + coach_reply(scene["name"], history))
+    messages.append({"role": "user", "content": user_text})
+
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages,
+    )
+    reply = response.choices[0].message.content
+
+    # 把教练回复也存进去，下次 AI 就记得
+    messages.append({"role": "assistant", "content": reply})
+    print("Coach: " + reply)
