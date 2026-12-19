@@ -2,3 +2,10 @@ ning | Airport | hello ,my name is ning
 ning | Airport | thanks
 ning | Airport | how are you 
 fsjn | Airport | hello
+ning | Restaurant | hello ,i am fine
+ning | Restaurant | helli ,I am fine!
+ning | Restaurant | Hello,i am fine
+ning | Restaurant | Hello, i am fine!
+ning | Restaurant | I am fine.
+ning | Restaurant | 
+ning | Restaurant | 

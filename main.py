@@ -1,4 +1,4 @@
-# AI 英语陪练 App —— 骨架版 5：保存练习记录
+# AI 英语陪练 App —— 骨架版 6：简单纠错
 
 scenes = {
     "1": {"name": "Hotel", "opening": "Welcome! Do you have a reservation?"},
@@ -20,8 +20,20 @@ def coach_reply(text):
     return "Good try! Tell me more."
 
 
+def check_sentence(text):
+    # 返回纠错提示列表，没问题就返回空列表
+    tips = []
+    s = text.strip()
+    if " i " in f" {s} " or s.startswith("i "):
+        tips.append("Tip: 'I' should be capital.")
+    if s and not s[0].isupper():
+        tips.append("Tip: Start with a capital letter.")
+    if s and s[-1] not in ".!?":
+        tips.append("Tip: End with . or ? or !")
+    return tips
+
+
 def save_history(name, scene_name, history):
-    # "a" 表示追加写入，旧记录不会被覆盖
     with open("practice_log.txt", "a", encoding="utf-8") as f:
         for sentence in history:
             f.write(f"{name} | {scene_name} | {sentence}\n")
@@ -44,8 +56,10 @@ while True:
 
     if user_text == "quit":
         save_history(name, scene["name"], history)
-        print(f"Coach: Goodbye, {name}! Saved {len(history)} sentences to practice_log.txt")
+        print(f"Coach: Goodbye, {name}! Saved {len(history)} sentences.")
         break
 
     history.append(user_text)
     print("Coach: " + coach_reply(user_text))
+    for tip in check_sentence(user_text):
+        print("  " + tip)
