@@ -1,4 +1,4 @@
-# AI 英语陪练 App —— 完整版
+# AI 英语陪练 App —— 完整版（带密码）
 import os
 import asyncio
 import streamlit as st
@@ -7,10 +7,26 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 load_dotenv()
-client = OpenAI(
-    api_key=os.getenv("DEEPSEEK_API_KEY"),
-    base_url="https://api.deepseek.com",
-)
+
+api_key = os.getenv("DEEPSEEK_API_KEY") or st.secrets.get("DEEPSEEK_API_KEY")
+client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
+
+# 密码门：本地读 .env，云端读 Secrets
+app_password = os.getenv("APP_PASSWORD") or st.secrets.get("APP_PASSWORD")
+
+if "unlocked" not in st.session_state:
+    st.session_state.unlocked = False
+
+if not st.session_state.unlocked:
+    st.title("AI English Coach")
+    pwd = st.text_input("Password", type="password")
+    if st.button("Enter"):
+        if pwd == app_password:
+            st.session_state.unlocked = True
+            st.rerun()
+        else:
+            st.error("密码不对")
+    st.stop()  # 没解锁，后面的代码不执行
 
 
 async def make_voice(text):
@@ -25,7 +41,6 @@ def speak(text):
 
 
 def new_game(scene_name, level):
-    # 开新局：重置对话
     st.session_state.messages = [
         {"role": "system", "content": f"You are a friendly English coach in a {scene_name} scene. The student's level is {level}. Reply in simple English, correct mistakes briefly in Chinese, then ask one question. Keep it short."},
         {"role": "assistant", "content": "Hello! Let's practice. How can I help you today?"},
@@ -35,7 +50,6 @@ def new_game(scene_name, level):
 
 st.title("AI English Coach")
 
-# 侧边栏：设置区
 with st.sidebar:
     scene_name = st.selectbox("Choose a scene", ["Hotel", "Airport", "Restaurant"])
     level = st.selectbox("Level", ["beginner", "intermediate", "advanced"])
@@ -49,7 +63,6 @@ with st.sidebar:
         response = client.chat.completions.create(model="deepseek-chat", messages=ask)
         st.write(response.choices[0].message.content)
 
-# 第一次打开或换了场景，自动开新局
 if "messages" not in st.session_state or st.session_state.get("scene") != scene_name:
     new_game(scene_name, level)
 
